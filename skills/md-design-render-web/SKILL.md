@@ -5,7 +5,7 @@ license: MIT
 compatibility: Windows, PowerShell 5.1+, Node.js 18+, git, платформа 1С:Предприятие 8.3 с модулем веб-сервера (bin\wsap24.dll), Visual C++ Redistributable x64, доступ к github.com, apachelounge.com и npm при первом запуске.
 metadata:
   author: Romandredan
-  version: "0.3.0"
+  version: "0.4.0"
   md-design-version: "0.16.5"
 ---
 

@@ -5,8 +5,8 @@ license: MIT
 compatibility: Windows, PowerShell 5.1+, платформа 1С:Предприятие 8.3 с тонким клиентом, доступ к github.com при первом запуске. Занимает экран пользователя примерно на минуту.
 metadata:
   author: Romandredan
-  version: "0.3.0"
-  md-design-version: "0.16.4"
+  version: "0.4.0"
+  md-design-version: "0.16.5"
 ---
 
 # Прогон «Накидки» в тонком клиенте (с экраном)

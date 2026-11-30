@@ -5,7 +5,7 @@ license: MIT
 compatibility: Windows, PowerShell 5.1+, платформа 1С:Предприятие 8.3. Снимки — через исполнителей md-design-render-web или md-design-render-screen. Разбор XML — выгрузка конфигурации, расширения или обработки в файлы.
 metadata:
   author: Romandredan
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Было / стало для доработки формы

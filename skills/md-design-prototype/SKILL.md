@@ -5,7 +5,7 @@ license: MIT
 compatibility: Windows и установленная платформа 1С:Предприятие 8.3. Для невидимого прогона — Node.js 18+ и git (см. md-design-render-web); без них — прогон с экраном (md-design-render-screen).
 metadata:
   author: Romandredan
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Прототип формы 1С для документа или согласования

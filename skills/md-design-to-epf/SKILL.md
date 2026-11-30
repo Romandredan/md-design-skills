@@ -5,7 +5,7 @@ license: MIT
 compatibility: Windows, PowerShell 5.1+, Node.js 18+, git, платформа 1С:Предприятие 8.3 (конфигуратор в пакетном режиме). Окружение — навыка md-design-render-web, его нужно установить рядом.
 metadata:
   author: Romandredan
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Прототип → внешняя обработка
