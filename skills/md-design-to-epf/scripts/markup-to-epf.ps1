@@ -35,10 +35,10 @@ function Write-Step($text) { [Console]::Error.WriteLine("[md-design-epf] $text")
 
 # 1. Окружение
 Write-Step "Подготовка окружения веб-исполнителя"
-$prepJson = & powershell -NoProfile -ExecutionPolicy Bypass -File $renderPs1 -PrepareOnly | Where-Object { $_ -like '{*' } | Select-Object -Last 1
+$prepJson = & powershell -NoProfile -ExecutionPolicy Bypass -File $renderPs1 -PrepareOnly -EpfSource sources | Where-Object { $_ -like '{*' } | Select-Object -Last 1
 if (-not $prepJson) { throw "Веб-исполнитель не подготовил окружение." }
 $prep = $prepJson | ConvertFrom-Json
-if (-not $prep.mdDesignSrc) { throw "Нужны исходники «Накидки» (страница редактора): запускайте веб-исполнитель с -EpfSource fork." }
+if (-not $prep.mdDesignSrc) { throw "Веб-исполнитель не подготовил исходники «Накидки» (нужен -EpfSource sources)." }
 $templates = Join-Path $prep.mdDesignSrc ("s" + "rc\MDDesign\Templates")
 
 # 2. Страница редактора и дерево разбора

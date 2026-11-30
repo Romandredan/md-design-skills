@@ -11,5 +11,5 @@
 Copyright (c) 2025 Zherebtsov Nikita <nikita@crimsongold.ru>
 
 Этот репозиторий не содержит кода «Накидки»: обработка скачивается из
-официальных выпусков проекта или собирается из исходников форка
-<https://github.com/Romandredan/md_design> (ветка `fix/web-client-json`).
+официальных выпусков проекта или собирается из его исходников
+(<https://github.com/crimsongoldteam/md_design>).

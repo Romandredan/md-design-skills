@@ -11,9 +11,9 @@
     3. публикация базы: собственные httpd.conf и default.vrd, сервер слушает только 127.0.0.1;
     4. Playwright (playwright-core через npm) и его сборка Firefox: Chrome, Edge и Chromium
        корпоративная политика RemoteDebuggingAllowed=0 часто запрещает управлять;
-    5. MDDesign.epf. ВРЕМЕННО — сборка из форка с поддержкой веб-клиента
-       (Romandredan/md_design, ветка fix/web-client-json, PR crimsongoldteam/md_design#217):
-       в выпуске 0.16.4 обработка в веб-клиенте не работает. После принятия PR — -EpfSource release.
+    5. MDDesign.epf — скачивается из официального выпуска, кэш по тегу релиза;
+       выпуски до 0.16.4 включительно в веб-клиенте не работали (PR crimsongoldteam/md_design#217),
+       исправление действует с 0.16.5. -EpfSource sources — сборка из исходников проекта.
   На каждый прогон: Apache стартует обычным процессом, после прогона останавливается вместе
   с сеансом 1С (по PID, только свои процессы).
 
@@ -33,9 +33,9 @@ param(
     [string]$Pages = "",                               # номера страниц верхнего уровня через запятую; пусто — все
     [string]$PlatformBin = "",
     [int]$Port = 8099,
-    [ValidateSet("fork", "release")][string]$EpfSource = "fork",
-    [string]$ForkRepo = "https://github.com/Romandredan/md_design.git",
-    [string]$ForkBranch = "fix/web-client-json",
+    [ValidateSet("release", "sources")][string]$EpfSource = "release",
+    [string]$SourcesRepo = "https://github.com/crimsongoldteam/md_design.git",
+    [string]$SourcesBranch = "main",
     [string]$ApacheZipUrl = "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.69-261002-Win64-VS18.zip",
     [string]$ApacheSha256 = "77D715D0D9CEE731E2251E7DDC2090A7A8E6D41FEDEF2E9827CD918593C5A652"
 )
@@ -165,30 +165,31 @@ Copy-Item (Join-Path $PSScriptRoot "render.mjs") (Join-Path $runner "render.mjs"
 
 # --- MDDesign.epf ---------------------------------------------------------------------------------------
 if ($EpfSource -eq "release") {
-    $epf = Join-Path $sandbox "MDDesign.epf"
+    $rel = Invoke-RestMethod "https://api.github.com/repos/crimsongoldteam/md_design/releases/latest"
+    $epf = Join-Path $sandbox ("MDDesign-" + $rel.tag_name + ".epf")
     if (-not (Test-Path $epf)) {
-        $rel = Invoke-RestMethod "https://api.github.com/repos/crimsongoldteam/md_design/releases/latest"
+        Write-Step "Скачивание MDDesign.epf ($($rel.tag_name))"
         Invoke-WebRequest -UseBasicParsing ($rel.assets | Where-Object name -eq "MDDesign.epf" | Select-Object -First 1).browser_download_url -OutFile $epf
     }
 }
 else {
-    # ВРЕМЕННО, до принятия PR crimsongoldteam/md_design#217: сборка из форка.
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Для сборки «Накидки» из форка нужен git." }
+    # Сборка из исходников проекта: нужны макеты «БиблиотекаJS» и «Цвета» (навык md-design-to-epf).
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Для сборки «Накидки» из исходников нужен git." }
     $src = Join-Path $web "md_design-src"
     if (-not (Test-Path (Join-Path $src ".git"))) {
-        Write-Step "Клонирование $ForkRepo ($ForkBranch)"
-        git clone -q --depth 1 -b $ForkBranch $ForkRepo $src
+        Write-Step "Клонирование $SourcesRepo ($SourcesBranch)"
+        git clone -q --depth 1 -b $SourcesBranch $SourcesRepo $src
     }
     else {
-        # Источник берётся из параметров на каждом прогоне: -ForkRepo может указывать и на локальную копию форка.
-        git -C $src remote set-url origin $ForkRepo
-        git -C $src fetch -q --depth 1 origin $ForkBranch
+        # Источник берётся из параметров на каждом прогоне: -SourcesRepo может указывать и на локальную копию исходников.
+        git -C $src remote set-url origin $SourcesRepo
+        git -C $src fetch -q --depth 1 origin $SourcesBranch
         git -C $src reset -q --hard FETCH_HEAD
     }
     $commit = (git -C $src rev-parse --short=8 HEAD).Trim()
     $epf = Join-Path $web "MDDesign-$commit.epf"
     if (-not (Test-Path $epf)) {
-        Write-Step "Сборка MDDesign.epf из форка ($commit)"
+        Write-Step "Сборка MDDesign.epf из исходников ($commit)"
         $buildIb = Join-Path $web "build-ib"
         if (-not (Test-Path (Join-Path $buildIb "1Cv8.1CD"))) { Invoke-Designer $bin @("CREATEINFOBASE", "File=""$buildIb"";") (Join-Path $web "build-create.log") 180 }
         $xml = Join-Path $src ("s" + "rc\MDDesign.xml")
@@ -198,7 +199,7 @@ else {
 }
 
 if ($PrepareOnly) {
-    $mdSrc = if ($EpfSource -eq "fork") { $src } else { $null }
+    $mdSrc = if ($EpfSource -eq "sources") { $src } else { $null }
     [ordered]@{ web = $web; runner = $runner; browsers = (Join-Path $web "browsers"); bin = $bin; epf = $epf; buildIb = (Join-Path $web "build-ib"); mdDesignSrc = $mdSrc } | ConvertTo-Json -Compress
     exit 0
 }
